@@ -1,0 +1,15 @@
+bash-dbms/
+├── main.sh
+├── README.md
+├── menus/
+│   ├── main_menu.sh        # Create / List / Connect / Drop Database
+│   └── table_menu.sh       # Menu shown after connecting to a database
+├── operations/
+│   ├── db_ops.sh           # create_db, list_dbs, drop_db, connect_db
+│   ├── table_ops.sh        # create_table, list_tables, drop_table
+│   └── crud_ops.sh         # insert, select, update, delete
+├── helpers/
+│   ├── validation.sh       # Name, datatype and primary key checks
+│   └── utils.sh            # Colors, print_table, messages
+├── data/                   # Databases (created at runtime)
+└── tests/
