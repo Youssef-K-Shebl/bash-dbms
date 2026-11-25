@@ -18,3 +18,27 @@ create_database() {
     break
   done
 }
+
+list_databases() {
+
+  if [[ ! -d "$DB_ROOT" ]]; then
+      echo "No databases found."
+      return
+  fi
+
+  local databases
+  databases=$( ls -F "$DB_ROOT" | grep /)
+
+  if [[ -z "$databases" ]]; then
+        echo "No databases found."
+        return
+  fi
+
+  echo "========== Databases =========="
+
+  local counter=1
+  for database in $databases; do
+      echo "$counter. ${database%/}"
+      ((counter++))
+  done
+}

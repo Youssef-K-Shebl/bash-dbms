@@ -2,11 +2,14 @@
 
 source ./operations/db_ops.sh
 
-select option in "Create Datebase" "List Database" "Connect To Database" "Drop Database"
+select option in "Create Database" "List Databases" "Connect To Database" "Drop Database"
 do
 case $option in
-  "Create Datebase")
+  "Create Database")
     create_database
+    ;;
+  "List Databases")
+    list_databases
     ;;
   *)
     echo $option
