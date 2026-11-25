@@ -2,7 +2,9 @@
 
 source ./operations/db_ops.sh
 
-select option in "Create Database" "List Databases" "Connect To Database" "Drop Database"
+PS3="Main Menu > "
+
+select option in "Create Database" "List Databases" "Connect To Database" "Drop Database" "Exit"
 do
 case $option in
   "Create Database")
@@ -10,6 +12,13 @@ case $option in
     ;;
   "List Databases")
     list_databases
+    ;;
+  "Connect To Database")
+    connect_database
+    ;;
+  "Exit")
+    echo "Exiting DBMS..."
+    break
     ;;
   *)
     echo $option
