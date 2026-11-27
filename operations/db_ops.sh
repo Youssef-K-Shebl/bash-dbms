@@ -18,3 +18,41 @@ create_database() {
     break
   done
 }
+
+list_databases() {
+
+  if [[ ! -d "$DB_ROOT" ]]; then
+      echo "No databases found."
+      return
+  fi
+
+  local databases
+  databases=$( ls -F "$DB_ROOT" | grep /)
+
+  if [[ -z "$databases" ]]; then
+        echo "No databases found."
+        return
+  fi
+
+  echo "========== Databases =========="
+
+  local counter=1
+  for database in $databases; do
+      echo "$counter. ${database%/}"
+      ((counter++))
+  done
+}
+
+connect_database(){
+  read -p "Enter Database Name: " database_name
+  database_name=${database_name,,}
+
+  if [[ -d "$DB_ROOT/$database_name" ]]; then
+      CURRENT_DB="$DB_ROOT/$database_name"
+      echo "Connected to $database_name successfully."
+      source ./menus/table_menu.sh
+      PS3="Main Menu > "
+  else
+      echo "Database does not exist."
+  fi
+}
