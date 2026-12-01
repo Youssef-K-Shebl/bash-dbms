@@ -8,6 +8,9 @@ case $option in
   "Create Datebase")
     create_database
     ;;
+  "Drop Database")
+    drop_datebase
+    ;;
   *)
     echo $option
     ;;
