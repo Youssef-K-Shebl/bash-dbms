@@ -47,7 +47,7 @@ connect_database(){
   read -p "Enter Database Name: " database_name
   database_name=${database_name,,}
 
-  if [[ -d "$DB_ROOT/$database_name" ]]; then
+  if [[ ! -z $database_name && -d "$DB_ROOT/$database_name" ]]; then
       CURRENT_DB="$DB_ROOT/$database_name"
       echo "Connected to $database_name successfully."
       source ./menus/table_menu.sh
