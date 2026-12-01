@@ -16,6 +16,9 @@ case $option in
   "Connect To Database")
     connect_database
     ;;
+  "Drop Database")
+    drop_datebase
+    ;;
   "Exit")
     echo "Exiting DBMS..."
     break
