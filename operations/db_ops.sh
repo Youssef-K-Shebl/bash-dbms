@@ -45,15 +45,17 @@ list_databases() {
 connect_database(){
   read -p "Enter Database Name: " database_name
   database_name=${database_name,,}
-
-  if [[ ! -z $database_name && -d "$DB_ROOT/$database_name" ]]; then
-      CURRENT_DB="$DB_ROOT/$database_name"
-      echo "Connected to $database_name successfully."
-      source ./menus/table_menu.sh
-      PS3="Main Menu > "
-  else
-      echo "Database does not exist."
+  
+  if ! validate_database_name || ! check_database_existence
+    then
+    echo $VALIDATION_ERROR
+    return 1
   fi
+
+  CURRENT_DB="$DB_ROOT/$database_name"
+  echo "Connected to $database_name successfully."
+  source ./menus/table_menu.sh
+  PS3="Main Menu > "
 }
 
 drop_datebase() {
