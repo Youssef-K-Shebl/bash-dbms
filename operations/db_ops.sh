@@ -4,11 +4,10 @@ create_database() {
   while true; do
     read -p "Enter Database Name: " database_name
     database_name=${database_name,,}
-    res=$(validate_database_name)
   
-    if (( ${#res} > 0 ))
+    if ! validate_database_name || ! check_database_duplication
     then
-      echo $res
+      echo $VALIDATION_ERROR
       continue
     fi
 
@@ -61,11 +60,10 @@ drop_datebase() {
   while true; do
     read -p "Enter Database Name You Want to Drop: " database_name
     database_name=${database_name,,}
-    res=$(check_database_existence)
   
-    if (( ${#res} > 0 ))
+    if ! validate_database_name || ! check_database_existence
     then
-      echo $res
+      echo $VALIDATION_ERROR
       continue
     fi
     
