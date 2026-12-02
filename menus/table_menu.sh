@@ -1,12 +1,14 @@
 #!/bin/bash
 
+source ./operations/table_ops.sh
+
 PS3="[$database_name] Table Menu > "
 
 select option in "Create Table" "List Tables" "Drop Table" "Insert Into Table" "Select From Table" "Delete From Table" "Update Table" "Disconnect"
 do
     case $option in
         "Create Table")
-            echo "Create Table"
+            create_table
             ;;
         "List Tables")
             echo "List Tables"
