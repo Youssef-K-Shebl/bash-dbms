@@ -24,7 +24,7 @@ check_database_duplication() {
 
 check_database_existence() {
   if [[ ! -d $DB_ROOT/$database_name ]]; then
-    VALIDATION_ERROR="Database Not Exist"
+    VALIDATION_ERROR="Database does not Exist"
     return 1
   fi
   return 0
@@ -63,4 +63,54 @@ validate_data_type() {
   
   VALIDATION_ERROR="Invalid Data Type"
   return 1
+}
+
+# $1 Table name
+check_table_existence() {
+  if [[ ! -d $CURRENT_DB/$1 ]]; then
+    VALIDATION_ERROR="Table does not Exist"
+    return 1
+  fi
+  return 0
+}
+
+
+# $1 Value
+# $2 Data Type
+validate_value() {
+   if [[ $2 == "int" ]]; then
+        if [[ ! $1 =~ ^[0-9]+$ ]]; then
+            VALIDATION_ERROR="Invalid Integer Value"
+            return 1
+        fi
+
+    elif [[ $2 == "string" ]]; then
+        if [[ -z $1 ]]; then
+            VALIDATION_ERROR="String Cannot Be Empty"
+            return 1
+        fi
+
+        if [[ $1 == *:* ]]; then
+            VALIDATION_ERROR="Invalid String ':'"
+            return 1
+        fi
+    fi
+  return 0
+}
+
+
+# $1 Value
+# $2 column position
+# $3 data_file
+validate_primary_key() {
+  if [[ -z $1 ]]; then
+    VALIDATION_ERROR="Primary Key Cannot Be Empty"
+    return 1
+  fi
+
+  if cut -d: -f"$2" "$3" | grep -Fxq "$1"; then
+    VALIDATION_ERROR="Primary Key Value Already Exist"
+    return 1
+  fi
+  return 0
 }

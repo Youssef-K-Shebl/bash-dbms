@@ -53,3 +53,52 @@ create_table() {
   
   echo "Table $table_name Created Successfully"
 }
+
+insert_into_table() {
+  read -p "Enter Table Name: " table_name
+
+  if ! validate_name "$table_name" Table || ! check_table_existence $table_name ; then
+    echo $VALIDATION_ERROR
+    return 1
+  fi
+
+  table_path="$CURRENT_DB/$table_name"
+  meta_file="$table_path/.$table_name.meta"
+  data_file="$table_path/$table_name.data"
+
+  declare -a values
+  column_position=1
+
+  while IFS=: read -r column_name data_type constraint <&3
+  do
+      while true
+      do
+          read -r -p "Enter value for $column_name ($data_type): " value
+
+        if ! validate_value "$value" "$data_type"; then
+          echo "$VALIDATION_ERROR"
+          continue
+        fi
+
+        if [[ $constraint == "pk" ]]; then
+            if ! validate_primary_key "$value" "$column_position" "$data_file"; then
+                echo "$VALIDATION_ERROR"
+                continue
+            fi
+        fi
+
+        break
+      done
+    values[$column_position]="$value"
+    ((column_position++))
+  done 3< "$meta_file"
+
+  row=""
+  for value in "${values[@]}"; do
+      row+="$value:"
+  done
+  row=${row%:}
+
+  echo "$row" >> "$data_file"
+  echo "Row inserted successfully."
+}
