@@ -40,13 +40,15 @@ check_table_duplication() {
 }
 
 # $1 Value you want to search for
-# $2 The array To search in
-# $3 Label
+# $2 Label
+# $3 The array To search in
 check_value_duplication_in_array() {
-  for value in $2; do
+  local -a array=("${@:3}")
+
+  for value in ${array[@]}; do
     if [[ $value = $1 ]]
     then
-      VALIDATION_ERROR="$3 Already Exist"
+      VALIDATION_ERROR="$2 Already Exist"
       return 1
     fi
   done

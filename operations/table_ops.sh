@@ -11,12 +11,17 @@ create_table() {
   
   read -p "Enter Number of Columns: " columns_no
   
+  if ! validate_value "$columns_no" int; then
+    echo "$VALIDATION_ERROR"
+    return 1
+  fi
+  
   declare -i i=0
   
   while ((i<columns_no))
   do
     read -p "Enter Name for Columns $(($i+1)): " column_name
-    if ! validate_name "$column_name" Column || ! check_value_duplication_in_array $column_name $columns Column; then
+    if ! validate_name "$column_name" Column || ! check_value_duplication_in_array $column_name Column ${columns[@]}; then
       echo $VALIDATION_ERROR
       continue
     fi
