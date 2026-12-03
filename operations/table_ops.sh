@@ -46,10 +46,14 @@ create_table() {
   touch $table_path/$table_name.data
   touch $table_path/.$table_name.meta
   
+  declare -a meta_data
+  
   for ((i=0; i<$columns_no; i++))
   do
-    echo ${columns[$i]}:${data_types[$i]}:$([[ ${columns[$i]} = $primary_key ]] && echo "pk") >> $table_path/.$table_name.meta
+    meta_data[$i]=${columns[$i]}:${data_types[$i]}:$([[ ${columns[$i]} = $primary_key ]] && echo "pk")
   done
+  
+  (IFS=$'\n'; echo "${meta_data[*]}") >> $table_path/.$table_name.meta
   
   echo "Table $table_name Created Successfully"
 }
