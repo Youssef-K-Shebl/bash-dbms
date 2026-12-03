@@ -1,11 +1,9 @@
-source ./helpers/validation.sh
-
 create_database() {
   while true; do
     read -p "Enter Database Name: " database_name
     database_name=${database_name,,}
   
-    if ! validate_database_name || ! check_database_duplication
+    if ! validate_name "$database_name" Database || ! check_database_duplication
     then
       echo $VALIDATION_ERROR
       continue
@@ -46,7 +44,7 @@ connect_database(){
   read -p "Enter Database Name: " database_name
   database_name=${database_name,,}
   
-  if ! validate_database_name || ! check_database_existence
+  if ! validate_name "$database_name" Database || ! check_database_existence
     then
     echo $VALIDATION_ERROR
     return 1
@@ -63,7 +61,7 @@ drop_datebase() {
     read -p "Enter Database Name You Want to Drop: " database_name
     database_name=${database_name,,}
   
-    if ! validate_database_name || ! check_database_existence
+    if ! validate_name "$database_name" Database || ! check_database_existence
     then
       echo $VALIDATION_ERROR
       continue
