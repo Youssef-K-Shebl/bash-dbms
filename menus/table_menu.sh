@@ -20,7 +20,7 @@ do
             insert_into_table
             ;;
         "Select From Table")
-            echo "Select From Table"
+            select_from_table
             ;;
         "Delete From Table")
             echo "Delete From Table"
