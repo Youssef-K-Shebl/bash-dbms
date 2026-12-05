@@ -1,36 +1,48 @@
 create_table() {
-  read -p "Enter Table Name: " table_name
-  if ! validate_name "$table_name" Table || ! check_table_duplication $table_name; then
-    echo $VALIDATION_ERROR
-    return 1
-  fi 
+  while true; do
+    table_name=$(prompt_input "Enter Table Name:") || return 1
+    if ! validate_name "$table_name" Table || ! check_table_duplication $table_name; then
+      echo $VALIDATION_ERROR
+      continue
+    fi
+    break
+  done
   
   declare -a columns
   declare -a data_types
   declare primary_key
   
-  read -p "Enter Number of Columns: " columns_no
-  
-  if ! validate_value "$columns_no" int || ! check_positive_int "$columns_no" "Column number"; then
-    echo "$VALIDATION_ERROR"
-    return 1
-  fi
+  while true; do
+    columns_no=$(prompt_input "Enter Number of Columns:") || return 1
+    
+    if ! validate_value "$columns_no" int || ! check_positive_int "$columns_no" "Column number"; then
+      echo "$VALIDATION_ERROR"
+      continue
+    fi
+    break
+  done
   
   declare -i i=0
   
   while ((i<columns_no))
   do
-    read -p "Enter Name for Columns $(($i+1)): " column_name
-    if ! validate_name "$column_name" Column || ! check_value_duplication_in_array $column_name Column ${columns[@]}; then
-      echo $VALIDATION_ERROR
-      continue
-    fi
+    while true; do
+      column_name=$(prompt_input "Enter Name for Columns $(($i+1)):") || return 1
+      if ! validate_name "$column_name" Column || ! check_value_duplication_in_array $column_name Column ${columns[@]}; then
+        echo $VALIDATION_ERROR
+        continue
+      fi
+      break
+    done
     
-    read -p "Enter Data Type for $column_name (int or string): " data_type
-    if ! validate_data_type $data_type; then
-      echo $VALIDATION_ERROR
-      continue
-    fi
+    while true; do
+      data_type=$(prompt_input "Enter Data Type for $column_name (int or string):") || return 1
+      if ! validate_data_type $data_type; then
+        echo $VALIDATION_ERROR
+        continue
+      fi
+      break
+    done
     
     if [[ -z $primary_key ]]; then
       read -p "Do You Want to Make it Primary Key (y or n): " pk_descision
