@@ -46,13 +46,13 @@ get_table_name() {
 # $1 Column number
 # $2 Table name
 get_column_data_type() {
-  echo $(sed -n "${1}p" data/hr/$2/.$2.meta | cut -d : -f 2)
+  echo $(sed -n "${1}p" $CURRENT_DB/$2/.$2.meta | cut -d : -f 2)
 }
 
 # $1 Column number
 # $2 Table name
 get_column_constraint() {
-  echo $(sed -n "${1}p" data/hr/$2/.$2.meta | cut -d : -f 3)
+  echo $(sed -n "${1}p" $CURRENT_DB/$2/.$2.meta | cut -d : -f 3)
 }
 
 prompt_input() {
