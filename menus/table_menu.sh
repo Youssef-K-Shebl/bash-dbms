@@ -14,7 +14,7 @@ do
             list_tables
             ;;
         "Drop Table")
-            echo "Drop Table"
+            drop_table
             ;;
         "Insert Into Table")
             insert_into_table

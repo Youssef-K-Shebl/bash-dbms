@@ -219,3 +219,35 @@ list_tables(){
       ((counter++))
   done
 }
+
+drop_table() {
+  while true; do 
+    read -p "Enter Table Name You Want to Drop: " table_name
+      table_name=${table_name,,}
+
+    if ! validate_name "$table_name" Table || ! check_table_existence "$table_name"
+      then
+        echo "$VALIDATION_ERROR"
+        continue
+    fi
+
+    while true; do
+      read -r -p "Are you sure you want to drop table $table_name (y/n): " decision
+      decision=${decision,,}               
+
+      if [[ $decision == "y" || $decision == "n" ]]; then
+        break
+      fi
+      echo "Please enter 'y' or 'n' only."
+    done
+
+    if [[ $decision == "y" ]]; then
+      rm -r "$CURRENT_DB/$table_name"
+      echo "Table $table_name dropped successfully."
+    else
+      echo "Drop table canceled."
+    fi
+
+    break
+  done
+}
