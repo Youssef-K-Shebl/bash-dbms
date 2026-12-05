@@ -173,6 +173,12 @@ select_from_table() {
     search_value="${search_value:1:${#search_value}-2}"
   fi
 
+  column_data_type=$(sed -n "${column_position}p" "$meta_file" | cut -d: -f2)
+  if ! validate_value "$search_value" "$column_data_type"; then
+    echo "$VALIDATION_ERROR"
+    return 1
+  fi
+
   header=$(cut -d: -f1 "$meta_file" | paste -sd:)
 
   if [[ -n "$column_name" ]]; then
@@ -190,7 +196,7 @@ select_from_table() {
   fi
 
   if [[ -z "$filtered_data" ]]; then
-    echo "$projected_header" | column -t -s:
+    echo "$projected_header" | format_table
     echo "No matching records found."
     return 0
   fi
@@ -198,7 +204,7 @@ select_from_table() {
   {
     echo "$projected_header"
     echo "$projected_data"
-  } | column -t -s:
+  } | format_table
 }
 
 
