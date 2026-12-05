@@ -116,3 +116,56 @@ validate_primary_key() {
   fi
   return 0
 }
+
+# $1 Table number
+# Check that the entered number not greater than number of tables
+check_table_number() {
+  tables_count=$(ls $CURRENT_DB | wc -l)
+  if (($1 > tables_count)); then
+    VALIDATION_ERROR="Invalid Table Number"
+    return 1
+  fi
+  
+  return 0
+}
+
+# $1 Column number
+# $2 Table name
+# Check that the entered number not greater than number of columns
+check_column_number() {
+  columns_count=$(wc -l < $CURRENT_DB/$2/.$2.meta)
+  if (($1 > columns_count)); then
+    VALIDATION_ERROR="Invalid Column Number"
+    return 1
+  fi
+  return 0
+}
+
+# $1 filter_value
+# $2 filter_column_number
+# $3 data_file
+# $4 skip_filter
+check_primary_key_integrity() {
+  declare -i occurrence
+  if [[ $4 = 1 ]]; then
+    occurrence=$(wc -l < "$3")
+  else
+    occurrence=$(cut -d: -f"$2" "$3" | grep -Fx "$1"| wc -l)
+  fi
+  
+  if (($occurrence > 1)); then
+    VALIDATION_ERROR="Primary key cannot be duplicated"
+    return 1
+  fi
+  return 0
+}
+
+# $1 Number
+# $2 Label
+check_positive_int() {
+  if (( $1 <= 0 )); then
+    VALIDATION_ERROR="$2 must be positive number"
+    return 1
+  fi
+  return 0
+}
