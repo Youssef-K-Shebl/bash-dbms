@@ -80,9 +80,9 @@ check_table_existence() {
 # $1 Value
 # $2 Data Type
 validate_value() {
-   if [[ $2 == "int" ]]; then
+    if [[ $2 == "int" ]]; then
         if [[ ! $1 =~ ^[0-9]+$ ]]; then
-            VALIDATION_ERROR="Invalid Integer Value"
+            VALIDATION_ERROR="Invalid input syntax for type integer: \"$1\""
             return 1
         fi
 
@@ -97,7 +97,7 @@ validate_value() {
             return 1
         fi
     fi
-  return 0
+    return 0
 }
 
 

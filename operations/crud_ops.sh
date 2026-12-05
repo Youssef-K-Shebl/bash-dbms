@@ -232,3 +232,98 @@ update() {
   
   echo "Data Updated Successfully"
 }
+
+select_records() {
+  local query table_name column_name search_value column_position 
+  local selected_columns column_positions requested_columns position projected_header
+
+  read -r -p "SQL> " query
+
+  ws='[[:space:]]'
+  ident='[a-zA-Z][a-zA-Z0-9_]*'
+  selection="(\*|${ident}(${ws}*,${ws}*${ident})*)"
+  value="([0-9]+|'[^']*')"
+  where_clause="(${ws}+[Ww][Hh][Ee][Rr][Ee]${ws}+(${ident})${ws}*=${ws}*${value})?"
+
+  pattern="^${ws}*[Ss][Ee][Ll][Ee][Cc][Tt]${ws}+${selection}${ws}+[Ff][Rr][Oo][Mm]${ws}+(${ident})${where_clause}${ws}*;?${ws}*\$"
+  
+  if [[ $query =~ $pattern ]]; then
+    selected_columns="${BASH_REMATCH[1]}"
+    table_name="${BASH_REMATCH[3]}"
+    column_name="${BASH_REMATCH[5]}"
+    search_value="${BASH_REMATCH[6]}"
+  else
+      echo "Invalid SELECT Statement"
+      return 1
+  fi
+
+  if ! validate_name "$table_name" Table || ! check_table_existence "$table_name"; then
+      echo "$VALIDATION_ERROR"
+      return 1
+  fi
+
+  local table_path="$CURRENT_DB/$table_name"
+  local meta_file="$table_path/.$table_name.meta"
+  local data_file="$table_path/$table_name.data"
+
+  column_positions=""
+
+  if [[ "$selected_columns" != "*" ]]; then
+    selected_columns=$(echo "$selected_columns" | sed 's/[[:space:]]//g')
+    IFS=',' read -ra requested_columns <<< "$selected_columns"
+
+    for requested_column in "${requested_columns[@]}"; do
+      if ! cut -d: -f1 "$meta_file" | grep -Fxq "$requested_column"; then
+              echo "Column '$requested_column' does not exist in table '$table_name'."
+              return 1
+      fi
+      position=$(cut -d: -f1 "$meta_file" | grep -n -Fx "$requested_column" | cut -d: -f1)
+      column_positions+="${column_positions:+,}$position"
+    done
+  fi
+
+  if [[ -n "$column_name" ]]; then
+    if ! cut -d: -f1 "$meta_file" | grep -Fxq "$column_name"; then
+      echo "Column '$column_name' does not exist in table '$table_name'."
+      return 1
+    fi
+    column_position=$(cut -d: -f1 "$meta_file" | grep -n -Fx "$column_name" | cut -d: -f1)
+  fi
+
+  if [[ "$search_value" == \'*\' ]]; then
+    search_value="${search_value:1:${#search_value}-2}"
+  fi
+
+  column_data_type=$(sed -n "${column_position}p" "$meta_file" | cut -d: -f2)
+  if ! validate_value "$search_value" "$column_data_type"; then
+    echo "$VALIDATION_ERROR"
+    return 1
+  fi
+
+  header=$(cut -d: -f1 "$meta_file" | paste -sd:)
+
+  if [[ -n "$column_name" ]]; then
+    filtered_data=$(awk -F: -v pos="$column_position" -v val="$search_value" '$pos == val' "$data_file")
+    else
+      filtered_data=$(cat "$data_file")
+  fi
+
+  if [[ "$selected_columns" == "*" ]]; then
+    projected_header="$header"
+    projected_data="$filtered_data"
+  else
+    projected_header=$(echo "$header" | cut -d: -f"$column_positions")
+    projected_data=$(echo "$filtered_data" | cut -d: -f"$column_positions")
+  fi
+
+  if [[ -z "$filtered_data" ]]; then
+    echo "$projected_header" | format_table
+    echo "No matching records found."
+    return 0
+  fi
+
+  {
+    echo "$projected_header"
+    echo "$projected_data"
+  } | format_table
+}

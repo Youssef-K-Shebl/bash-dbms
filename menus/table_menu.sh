@@ -12,16 +12,16 @@ do
             create_table
             ;;
         "List Tables")
-            echo "List Tables"
+            list_tables
             ;;
         "Drop Table")
-            echo "Drop Table"
+            drop_table
             ;;
         "Insert Into Table")
             insert
             ;;
         "Select From Table")
-            echo "Select From Table"
+            select_records
             ;;
         "Delete From Table")
             delete
