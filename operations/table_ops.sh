@@ -200,3 +200,22 @@ select_from_table() {
     echo "$projected_data"
   } | column -t -s:
 }
+
+
+list_tables(){
+  local tables
+  tables=$(ls -F "$CURRENT_DB" | grep /)
+
+  if [[ -z "$tables" ]]; then
+    echo "No tables found in database."
+    return
+  fi
+
+  echo "========== Tables =========="
+
+  local counter=1
+  for table in $tables; do
+      echo "$counter. ${table%/}"
+      ((counter++))
+  done
+}

@@ -11,7 +11,7 @@ do
             create_table
             ;;
         "List Tables")
-            echo "List Tables"
+            list_tables
             ;;
         "Drop Table")
             echo "Drop Table"
