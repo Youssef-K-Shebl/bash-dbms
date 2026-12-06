@@ -169,3 +169,26 @@ check_positive_int() {
   fi
   return 0
 }
+
+# $1 file path
+check_file_empty() {
+  if [[ ! -s "$1" ]]; then
+    VALIDATION_ERROR='Table has no rows'
+    return 1
+  fi
+  return 0
+}
+
+# $1 Column number
+# $2 data_file
+# $3 value
+# $4 operation
+check_rows_exist() {
+  rows=$(cut -d: -f "$1" "$2" | grep -Fx "$3")
+  
+  if [[ -z "$rows" ]]; then
+    VALIDATION_ERROR="No rows found to $4"
+    return 1
+  fi
+  return 0
+}

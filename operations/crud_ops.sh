@@ -68,6 +68,11 @@ delete() {
   
   data_file="$CURRENT_DB/$table_name/$table_name.data"
   
+  if ! check_file_empty "$data_file"; then
+    echo $VALIDATION_ERROR
+    return 1
+  fi
+  
   while true; do
     # List column names
     list_columns $table_name
@@ -106,6 +111,11 @@ delete() {
     break
   done
   
+  if ! check_rows_exist "$column_number" "$data_file" "$value" "delete" ; then
+    echo $VALIDATION_ERROR
+    return 1
+  fi
+  
   temp_file="$CURRENT_DB/$table_name/temp.data"
   
   awk -v value="$value" -v column_number="$column_number" '
@@ -138,6 +148,11 @@ update() {
   table_name=$(get_table_name $table_number)
   
   data_file="$CURRENT_DB/$table_name/$table_name.data"
+  
+  if ! check_file_empty "$data_file"; then
+    echo $VALIDATION_ERROR
+    return 1
+  fi
   
   while true; do
     list_columns $table_name
@@ -214,7 +229,11 @@ update() {
     
   done
   
-
+  if [[ "$skip_filter" = 0 ]] && ! check_rows_exist "$filter_column_number" "$data_file" "$filter_value" "update" ; then
+    echo $VALIDATION_ERROR
+    return 1
+  fi
+  
   temp_file="$CURRENT_DB/$table_name/temp.data"
   
   awk -v filter_column_number="$filter_column_number" -v filter_value="$filter_value" -v update_column_number="$update_column_number" -v update_value="$update_value" -v skip_filter="$skip_filter" '
