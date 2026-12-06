@@ -1,13 +1,16 @@
 insert() {
   while true; do
-    table_name=$(prompt_input "Enter Table Name:") || return 1
+    list_tables
 
-    if ! validate_name "$table_name" Table || ! check_table_existence $table_name ; then
-      echo $VALIDATION_ERROR
+    table_number=$(prompt_input "Choose Table Number You Want to Insert Into:") || return 1
+
+    if ! validate_value "$table_number" "int" || ! check_table_number "$table_number"; then
+      echo "$VALIDATION_ERROR"
       continue
     fi
     break
   done
+  table_name=$(get_table_name "$table_number")
 
   table_path="$CURRENT_DB/$table_name"
   meta_file="$table_path/.$table_name.meta"

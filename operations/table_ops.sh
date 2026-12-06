@@ -75,13 +75,13 @@ create_table() {
   echo "Table $table_name Created Successfully"
 }
 
-list_tables(){
+list_tables() {
   local tables
-  tables=$(ls -F "$CURRENT_DB" | grep /)
+  tables=$( ls -F "$CURRENT_DB" | grep /)
 
   if [[ -z "$tables" ]]; then
-    echo "No tables found in database."
-    return
+        VALIDATION_ERROR="No tables found."
+        return 1
   fi
 
   echo "========== Tables =========="
@@ -91,21 +91,28 @@ list_tables(){
       echo "$counter. ${table%/}"
       ((counter++))
   done
+  echo -e "=============================\n"
 }
 
 drop_table() {
-  while true; do 
-    read -p "Enter Table Name You Want to Drop: " table_name
-      table_name=${table_name,,}
-
-    if ! validate_name "$table_name" Table || ! check_table_existence "$table_name"
-      then
-        echo "$VALIDATION_ERROR"
-        continue
+  while true; do
+    if ! list_tables; then
+      echo $VALIDATION_ERROR
+      return 1
     fi
 
+    table_number=$(prompt_input "Choose Table Number You Want to Drop:") || return 1
+    if ! validate_value "$table_number" "int" || ! check_table_number "$table_number"; then
+      echo "$VALIDATION_ERROR"
+      continue
+    fi
+    break
+  done
+
+  table_name=$(get_table_name "$table_number")
+
     while true; do
-      read -r -p "Are you sure you want to drop table $table_name (y/n): " decision
+      decision=$(prompt_input "Are you sure you want to drop table $table_name (y/n):") || return 1
       decision=${decision,,}               
 
       if [[ $decision == "y" || $decision == "n" ]]; then
@@ -120,7 +127,4 @@ drop_table() {
     else
       echo "Drop table canceled."
     fi
-
-    break
-  done
 }
