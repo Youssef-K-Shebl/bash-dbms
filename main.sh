@@ -1,5 +1,6 @@
 #! /bin/bash
 
+readonly CANCEL_TOKEN=":q"
 DB_ROOT=$PWD/data
 CURRENT_DB=
 

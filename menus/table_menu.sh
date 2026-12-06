@@ -1,5 +1,6 @@
 #!/bin/bash
 
+source ./operations/crud_ops.sh
 source ./operations/table_ops.sh
 
 PS3="[$database_name] Table Menu > "
@@ -17,16 +18,16 @@ do
             drop_table
             ;;
         "Insert Into Table")
-            insert_into_table
+            insert
             ;;
         "Select From Table")
-            select_from_table
+            select_records
             ;;
         "Delete From Table")
-            echo "Delete From Table"
+            delete
             ;;
         "Update Table")
-            echo "Update Table"
+            update
             ;;
         "Disconnect")
             echo "Disconnected from $database_name."

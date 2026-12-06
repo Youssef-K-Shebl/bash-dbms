@@ -1,6 +1,6 @@
 create_database() {
   while true; do
-    read -p "Enter Database Name: " database_name
+    database_name=$(prompt_input "Enter Database Name:") || return 1
     database_name=${database_name,,}
   
     if ! validate_name "$database_name" Database || ! check_database_duplication
@@ -41,14 +41,17 @@ list_databases() {
 }
 
 connect_database(){
-  read -p "Enter Database Name: " database_name
-  database_name=${database_name,,}
-  
-  if ! validate_name "$database_name" Database || ! check_database_existence
+  while true; do
+    database_name=$(prompt_input "Enter Database Name:") || return 1
+    database_name=${database_name,,}
+    
+    if ! validate_name "$database_name" Database || ! check_database_existence
     then
-    echo $VALIDATION_ERROR
-    return 1
-  fi
+      echo $VALIDATION_ERROR
+      continue
+    fi
+    break
+  done
 
   CURRENT_DB="$DB_ROOT/$database_name"
   echo "Connected to $database_name successfully."
@@ -58,7 +61,7 @@ connect_database(){
 
 drop_datebase() {
   while true; do
-    read -p "Enter Database Name You Want to Drop: " database_name
+    database_name=$(prompt_input "Enter Database Name You Want to Drop:") || return 1
     database_name=${database_name,,}
   
     if ! validate_name "$database_name" Database || ! check_database_existence
