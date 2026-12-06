@@ -256,7 +256,7 @@ update() {
 }
 
 select_records() {
-  local query table_name column_name search_value column_position 
+  local query table_name column_name search_value column_position comparison_operator
   local selected_columns column_positions requested_columns position projected_header
 
   read -r -p "SQL> " query
@@ -265,7 +265,8 @@ select_records() {
   ident='[a-zA-Z][a-zA-Z0-9_]*'
   selection="(\*|${ident}(${ws}*,${ws}*${ident})*)"
   value="([0-9]+|'[^']*')"
-  where_clause="(${ws}+[Ww][Hh][Ee][Rr][Ee]${ws}+(${ident})${ws}*=${ws}*${value})?"
+  operator='(>=|<=|!=|>|<|=)'
+  where_clause="(${ws}+[Ww][Hh][Ee][Rr][Ee]${ws}+(${ident})${ws}*${operator}${ws}*${value})?"
 
   pattern="^${ws}*[Ss][Ee][Ll][Ee][Cc][Tt]${ws}+${selection}${ws}+[Ff][Rr][Oo][Mm]${ws}+(${ident})${where_clause}${ws}*;?${ws}*\$"
   
@@ -273,7 +274,8 @@ select_records() {
     selected_columns="${BASH_REMATCH[1]}"
     table_name="${BASH_REMATCH[3]}"
     column_name="${BASH_REMATCH[5]}"
-    search_value="${BASH_REMATCH[6]}"
+    comparison_operator="${BASH_REMATCH[6]}"
+    search_value="${BASH_REMATCH[7]}"
   else
       echo "Invalid SELECT Statement"
       return 1
@@ -325,8 +327,18 @@ select_records() {
   header=$(cut -d: -f1 "$meta_file" | paste -sd:)
 
   if [[ -n "$column_name" ]]; then
-    filtered_data=$(awk -F: -v pos="$column_position" -v val="$search_value" '$pos == val' "$data_file")
-    else
+     filtered_data=$(awk -F: -v pos="$column_position" -v val="$search_value" -v op="$comparison_operator" '
+      {
+        if ((op == "="  && $pos == val) ||
+            (op == "!=" && $pos != val) ||
+            (op == ">"  && $pos > val)  ||
+            (op == "<"  && $pos < val)  ||
+            (op == ">=" && $pos >= val) ||
+            (op == "<=" && $pos <= val))
+          print
+      }
+    ' "$data_file")
+  else
       filtered_data=$(cat "$data_file")
   fi
 
